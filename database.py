@@ -185,3 +185,57 @@ class Database:
             ) as cursor:
                 rank_row = await cursor.fetchone()
                 return (rank_row[0] if rank_row else 1), points
+
+    async def get_admin_stats(self) -> tuple[int, int]:
+        async with aiosqlite.connect(self.db_path) as db:
+            async with db.execute(
+                """
+                SELECT
+                    COUNT(*) AS total,
+                    COALESCE(SUM(CASE WHEN is_registered = 1 THEN 1 ELSE 0 END), 0) AS registered
+                FROM users
+                """
+            ) as cursor:
+                row = await cursor.fetchone()
+                return (row[0] if row else 0), (row[1] if row else 0)
+
+    async def get_recent_users(self, limit: int = 20) -> list[dict]:
+        async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute(
+                """
+                SELECT user_id, username, first_name, full_name, phone, region, is_registered, created_at
+                FROM users
+                ORDER BY created_at DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ) as cursor:
+                return [dict(row) for row in await cursor.fetchall()]
+
+    async def get_all_users(self) -> list[dict]:
+        async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute(
+                """
+                SELECT user_id, username, first_name, full_name, phone, region, language, is_registered, created_at
+                FROM users
+                ORDER BY created_at DESC
+                """
+            ) as cursor:
+                return [dict(row) for row in await cursor.fetchall()]
+
+    async def get_random_winner(self) -> dict | None:
+        async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute(
+                """
+                SELECT user_id, username, first_name, full_name, phone, region
+                FROM users
+                WHERE is_registered = 1
+                ORDER BY RANDOM()
+                LIMIT 1
+                """
+            ) as cursor:
+                row = await cursor.fetchone()
+                return dict(row) if row else None
