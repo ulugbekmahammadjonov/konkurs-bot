@@ -70,8 +70,7 @@ TEXTS = {
         "invalid_phone": "Iltimos, pastdagi «📱 Telefon raqamini yuborish» tugmasi orqali raqamingizni yuboring.",
         "step3_region": "3-qadam: Yashash hududingizni tanlang:",
         "step4_channels": (
-            f"4-qadam: “{BOT_NAME}” rasmiy, “{BOT_NAME} Lifestyle” va “{BOT_NAME} LIVE” "
-            "Telegram kanallariga obuna bo‘ling va «✅ Tekshirish» tugmasini bosing."
+            "4-qadam: Quyidagi Telegram kanallarga obuna bo‘ling va «✅ Tekshirish» tugmasini bosing."
         ),
         "check_btn": "✅ Tekshirish",
         "not_subscribed": "❌ Siz hali barcha kanallarga obuna bo‘lmadingiz. Iltimos, kanallarga obuna bo‘lib qayta tekshiring.",
@@ -95,8 +94,7 @@ TEXTS = {
         "invalid_phone": "Пожалуйста, отправьте номер телефона с помощью кнопки «📱 Отправить номер телефона» ниже.",
         "step3_region": "Шаг 3: Выберите регион проживания:",
         "step4_channels": (
-            f"Шаг 4: Подпишитесь на Telegram-каналы «{BOT_NAME}» официальный, «{BOT_NAME} Lifestyle» и «{BOT_NAME} LIVE» "
-            "и нажмите кнопку «✅ Проверить»."
+            "Шаг 4: Подпишитесь на указанные Telegram-каналы и нажмите кнопку «✅ Проверить»."
         ),
         "check_btn": "✅ Проверить",
         "not_subscribed": "❌ Вы ещё не подписались на все каналы. Пожалуйста, подпишитесь и проверьте снова.",

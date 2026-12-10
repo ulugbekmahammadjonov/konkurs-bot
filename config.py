@@ -14,11 +14,18 @@ class ChannelConfig:
     url: str
 
 
-# Namuna uchun 3 ta kanal (o'zingizning haqiqiy kanallaringizga almashtirishingiz mumkin)
+# Haqiqiy kanallar
 DEFAULT_CHANNELS = [
-    ChannelConfig(title='📢 "Yutuq" rasmiy', chat_id="@yutuq_rasmiy", url="https://t.me/yutuq_rasmiy"),
-    ChannelConfig(title='📢 "Yutuq Lifestyle"', chat_id="@yutuq_lifestyle", url="https://t.me/yutuq_lifestyle"),
-    ChannelConfig(title='📢 "Yutuq LIVE"', chat_id="@yutuq_live", url="https://t.me/yutuq_live"),
+    ChannelConfig(
+        title="📢 Ulug‘bek Mahammadjonov",
+        chat_id="@ulugbek_mahammadjonov",
+        url="https://t.me/ulugbek_mahammadjonov",
+    ),
+    ChannelConfig(
+        title="📢 Ziyo Izlang",
+        chat_id="@ziyo_izlang",
+        url="https://t.me/ziyo_izlang",
+    ),
 ]
 
 
