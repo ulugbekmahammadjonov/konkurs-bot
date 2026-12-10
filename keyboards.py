@@ -1,3 +1,4 @@
+from urllib.parse import quote
 from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -5,7 +6,7 @@ from aiogram.types import (
     ReplyKeyboardMarkup,
 )
 from config import ChannelConfig
-from locales import REGIONS, TEXTS
+from locales import MENU_BUTTONS, REGIONS, TEXTS
 
 
 def lang_keyboard() -> InlineKeyboardMarkup:
@@ -51,3 +52,25 @@ def channels_keyboard(lang: str, channels: list[ChannelConfig]) -> InlineKeyboar
         [InlineKeyboardButton(text=TEXTS[lang]["check_btn"], callback_data="check_subs")]
     )
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def main_menu_keyboard(lang: str) -> ReplyKeyboardMarkup:
+    btns = MENU_BUTTONS.get(lang, MENU_BUTTONS["uz"])
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text=btns["profile"]), KeyboardButton(text=btns["invite"])],
+            [KeyboardButton(text=btns["rating"]), KeyboardButton(text=btns["prizes"])],
+            [KeyboardButton(text=btns["rules"])],
+        ],
+        resize_keyboard=True,
+    )
+
+
+def share_keyboard(lang: str, ref_link: str) -> InlineKeyboardMarkup:
+    share_text = TEXTS[lang]["share_text"]
+    share_url = f"https://t.me/share/url?url={quote(ref_link)}&text={quote(share_text)}"
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=TEXTS[lang]["share_btn"], url=share_url)]
+        ]
+    )

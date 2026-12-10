@@ -9,6 +9,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 
 from config import get_bot_token, get_db_path
 from database import Database
+from handlers.menu import router as menu_router
 from handlers.registration import router as registration_router
 from locales import BOT_DESCRIPTION, BOT_SHORT_DESCRIPTION
 
@@ -54,6 +55,7 @@ async def main() -> None:
     dp = Dispatcher(storage=MemoryStorage())
 
     dp.include_router(registration_router)
+    dp.include_router(menu_router)
 
     await on_startup(bot, db)
     runner = await start_health_server()

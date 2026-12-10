@@ -7,7 +7,13 @@ from aiogram.types import CallbackQuery, Message, ReplyKeyboardRemove
 
 from config import get_channels
 from database import Database
-from keyboards import channels_keyboard, lang_keyboard, phone_keyboard, regions_keyboard
+from keyboards import (
+    channels_keyboard,
+    lang_keyboard,
+    main_menu_keyboard,
+    phone_keyboard,
+    regions_keyboard,
+)
 from locales import REGIONS, TEXTS
 from states import RegistrationStates
 
@@ -22,6 +28,19 @@ async def _get_user_lang(db: Database, user_id: int) -> str:
     return "uz"
 
 
+async def _resolve_inviter_id(db: Database, args: str | None) -> int | None:
+    if not args:
+        return None
+    arg = args.strip()
+    if arg.startswith("ref_"):
+        code = arg[4:].strip()
+        inviter = await db.get_user_by_ref_code(code)
+        return inviter["user_id"] if inviter else None
+    if arg.isdigit():
+        return int(arg)
+    return None
+
+
 @router.message(CommandStart())
 async def cmd_start(message: Message, command: CommandObject, state: FSMContext, db: Database) -> None:
     await state.clear()
@@ -29,9 +48,7 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext,
     if not user:
         return
 
-    invited_by: int | None = None
-    if command.args and command.args.isdigit():
-        invited_by = int(command.args)
+    invited_by = await _resolve_inviter_id(db, command.args)
 
     await db.upsert_user_start(
         user_id=user.id,
@@ -89,7 +106,6 @@ async def process_phone_contact(message: Message, state: FSMContext, db: Databas
     await db.set_phone(message.from_user.id, phone)
     await state.set_state(RegistrationStates.waiting_region)
 
-    # Reply keyboardni olib tashlash va 3-qadamni chiqarish
     await message.answer("✔️", reply_markup=ReplyKeyboardRemove())
     await message.answer(TEXTS[lang]["step3_region"], reply_markup=regions_keyboard(lang))
 
@@ -152,3 +168,7 @@ async def process_check_subscriptions(
     await callback.answer()
     if callback.message:
         await callback.message.answer(TEXTS[lang]["registered_done"])
+        await callback.message.answer(
+            TEXTS[lang]["main_menu_welcome"],
+            reply_markup=main_menu_keyboard(lang),
+        )
