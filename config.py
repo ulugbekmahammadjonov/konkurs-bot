@@ -47,16 +47,27 @@ def get_admin_ids() -> list[int]:
     return [int(x.strip()) for x in raw.split(",") if x.strip().isdigit()]
 
 
+def _parse_channel(raw_item: str, idx: int) -> ChannelConfig:
+    default_title = DEFAULT_CHANNELS[idx].title if idx < len(DEFAULT_CHANNELS) else f"📢 Kanal {idx + 1}"
+    item = raw_item.strip().rstrip("/")
+
+    for prefix in ("https://t.me/", "http://t.me/", "t.me/"):
+        if item.lower().startswith(prefix):
+            slug = item[len(prefix):].lstrip("@")
+            url = f"https://t.me/{slug}"
+            chat_id = f"@{slug}" if slug and not slug.startswith("+") else item
+            return ChannelConfig(title=default_title, chat_id=chat_id, url=url)
+
+    if item.startswith("@"):
+        return ChannelConfig(title=default_title, chat_id=item, url=f"https://t.me/{item[1:]}")
+
+    fallback_url = DEFAULT_CHANNELS[idx].url if idx < len(DEFAULT_CHANNELS) else "https://t.me/"
+    return ChannelConfig(title=default_title, chat_id=item, url=fallback_url)
+
+
 def get_channels() -> list[ChannelConfig]:
     raw = os.getenv("CHANNELS", "").strip()
     if not raw:
         return DEFAULT_CHANNELS
     items = [x.strip() for x in raw.split(",") if x.strip()]
-    channels: list[ChannelConfig] = []
-    for idx, ch in enumerate(items):
-        default_title = DEFAULT_CHANNELS[idx].title if idx < len(DEFAULT_CHANNELS) else f"📢 Kanal {idx + 1}"
-        if ch.startswith("@"):
-            channels.append(ChannelConfig(title=default_title, chat_id=ch, url=f"https://t.me/{ch[1:]}"))
-        else:
-            channels.append(ChannelConfig(title=default_title, chat_id=ch, url="https://t.me/"))
-    return channels
+    return [_parse_channel(ch, idx) for idx, ch in enumerate(items)]
